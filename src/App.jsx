@@ -43,6 +43,32 @@ const SolarAngularMomentum = () => {
   const G = 6.674e-11;
   const AU = 1.496e11;
 
+  // Custom Tooltip that also updates the selected radius
+  const CustomTooltip = ({ active, payload }) => {
+    // Update selectedRadius when tooltip is active
+    React.useEffect(() => {
+      if (active && payload && payload[0]) {
+        setSelectedRadius(payload[0].payload.x);
+      }
+    }, [active, payload]);
+
+    if (active && payload && payload[0]) {
+      return (
+        <div style={{
+          background: 'rgba(10, 14, 39, 0.95)',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
+          borderRadius: '8px',
+          padding: '0.5rem',
+          color: '#e8eaf6'
+        }}>
+          <div>r/R☉ = {payload[0].payload.x.toFixed(2)}</div>
+          <div>density: {payload[0].value.toFixed(2)} g/cm³</div>
+        </div>
+      );
+    }
+    return null;
+  };
+
   // Polynomial density function for the Sun: D(x) = 519x⁴ - 1630x³ + 1844x² - 889x + 155
   const solarDensityPolynomial = (x) => {
     return 519 * Math.pow(x, 4) - 1630 * Math.pow(x, 3) + 1844 * Math.pow(x, 2) - 889 * x + 155;
@@ -784,11 +810,6 @@ Compare: Earth's L_E ≈ 2.7×10⁴⁰ (1000× smaller despite being at 1 AU)`
                 <LineChart 
                   data={solarDensityData} 
                   margin={{ top: 20, right: 30, left: 60, bottom: 60 }}
-                  onMouseMove={(e) => {
-                    if (e && e.activePayload && e.activePayload[0]) {
-                      setSelectedRadius(e.activePayload[0].payload.x);
-                    }
-                  }}
                   onMouseLeave={() => setSelectedRadius(0)}
                 >
                   <XAxis 
@@ -802,17 +823,15 @@ Compare: Earth's L_E ≈ 2.7×10⁴⁰ (1000× smaller despite being at 1 AU)`
                     stroke="#b0b8d4"
                     label={{ value: 'Density (g/cm³)', angle: -90, position: 'insideLeft', fill: '#b0b8d4' }}
                   />
-                  <Tooltip
-                    formatter={(value) => value.toFixed(2) + ' g/cm³'}
-                    labelFormatter={(value) => `r/R☉ = ${value.toFixed(2)}`}
-                    contentStyle={{
-                      background: 'rgba(10, 14, 39, 0.95)',
-                      border: '1px solid rgba(255, 255, 255, 0.2)',
-                      borderRadius: '8px',
-                      color: '#e8eaf6'
-                    }}
+                  <Tooltip content={<CustomTooltip />} />
+                  <Line 
+                    type="monotone" 
+                    dataKey="density" 
+                    stroke="#f093fb" 
+                    strokeWidth={3} 
+                    dot={false}
+                    activeDot={{ r: 6, stroke: '#f093fb', strokeWidth: 2, fill: '#fff' }}
                   />
-                  <Line type="monotone" dataKey="density" stroke="#f093fb" strokeWidth={3} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
               
